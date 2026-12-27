@@ -412,28 +412,6 @@ function updateHud() {
     updateHud();
   }
 
-  // // GERÇEK REKLAM SDK BURAYA
-  function runRewardedAd(onReward) {
-    const prevPhase = phase;
-    phase = 'ad';
-    setOverlay('adOverlay');
-    let sec = 5;
-    document.getElementById('adTimerText').textContent = `Reklam bitiyor: ${sec} sn...`;
-    const timer = setInterval(() => {
-      sec--;
-      if (sec > 0) {
-        document.getElementById('adTimerText').textContent = `Reklam bitiyor: ${sec} sn...`;
-      } else {
-        clearInterval(timer);
-        onReward();
-        if (phase === 'ad') {
-          phase = prevPhase === 'ad' ? 'menu' : prevPhase;
-          setOverlay(phase === 'menu' ? 'startOverlay' : null);
-        }
-      }
-    }, 1000);
-  }
-
   // GERÇEK ÖDEME SDK BURAYA
 async function buyPack(pack) {
   const tg = window.Telegram && window.Telegram.WebApp;
