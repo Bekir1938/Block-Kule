@@ -426,16 +426,18 @@
     }, 1000);
   }
 
-  // // GERÇEK ÖDEME SDK BURAYA
-  function buyPack(pack) {
-    if (pack === 'unlimited') {
-      state.unlimitedUntil = Date.now() + 24 * 60 * 60 * 1000;
-      showToast('24 saat sınırsız can aktif!');
-    } else {
-      const add = Number(pack) || 5;
-      state.lives = Math.min(MAX_LIVES * 3, state.lives + add);
-      showToast(`+${add} can eklendi!`);
-    }
+  // GERÇEK ÖDEME SDK BURAYA
+async function buyPack(pack) {
+  const packMap = {
+    5: { packId: 'pack5', add: 5 },
+    15: { packId: 'pack15', add: 15 },
+    pack5: { packId: 'pack5', add: 5 },
+    pack15: { packId: 'pack15', add: 15 }
+  };
+
+  if (pack === 'unlimited') {
+    state.unlimitedUntil = Date.now() + 24 * 60 * 60 * 1000;
+    showToast('24 saat sınırsız can aktif!');
     saveState();
     updateHud();
     if (phase === 'shop') {
@@ -443,7 +445,58 @@
       setOverlay(null);
       if (!current) resetRun(false);
     }
+    return;
   }
+
+  const chosen = packMap[pack] || { packId: 'pack5', add: Number(pack) || 5 };
+  const tg = window.Telegram && window.Telegram.WebApp;
+
+  if (tg && typeof tg.openInvoice === 'function') {
+    try {
+      showToast('Yıldız faturası açılıyor...');
+      const res = await fetch('/api/create-invoice', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ packId: chosen.packId })
+      });
+      const data = await res.json();
+      if (!res.ok || !data.invoiceLink) {
+        showToast('Ödeme linki alınamadı');
+        return;
+      }
+
+      tg.openInvoice(data.invoiceLink, (status) => {
+        if (status === 'paid') {
+          state.lives = Math.min(MAX_LIVES * 3, state.lives + chosen.add);
+          showToast(`+${chosen.add} can eklendi!`);
+          saveState();
+          updateHud();
+          if (phase === 'shop') {
+            phase = 'playing';
+            setOverlay(null);
+            if (!current) resetRun(false);
+          }
+        } else {
+          showToast('Ödeme tamamlanmadı');
+        }
+      });
+      return;
+    } catch (err) {
+      showToast('Bağlantı hatası');
+      return;
+    }
+  }
+
+  state.lives = Math.min(MAX_LIVES * 3, state.lives + chosen.add);
+  showToast(`+${chosen.add} can eklendi!`);
+  saveState();
+  updateHud();
+  if (phase === 'shop') {
+    phase = 'playing';
+    setOverlay(null);
+    if (!current) resetRun(false);
+  }
+}
 
   function loop(now) {
     const dt = Math.min((now - lastTime) / 1000, 0.05);
