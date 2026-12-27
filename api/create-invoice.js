@@ -9,6 +9,7 @@ export default async function handler(req, res) {
   }
 
   const packs = {
+    unlimited: { title: "Sınırsız (24 Saat)", description: "BLOK KULE v2 24 saat sınırsız can", lives: 999, stars: 100 },
     pack5: { title: "+5 Can", description: "BLOK KULE v2 can paketi", lives: 5, stars: 20 },
     pack15: { title: "+15 Can", description: "BLOK KULE v2 can paketi", lives: 15, stars: 50 },
   };
