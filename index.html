@@ -461,13 +461,27 @@ async function buyPack(pack) {
     }
 
     if (tg && typeof tg.openInvoice === 'function') {
-      tg.openInvoice(data.invoiceLink, (status) => {
-        if (status === 'paid') {
-          showToast('Ödeme alındı!');
+          tg.openInvoice(data.invoiceLink, (status) => {
+      if (status === 'paid') {
+        if (pack === 'unlimited') {
+          state.unlimitedUntil = Date.now() + 24 * 60 * 60 * 1000;
+          showToast('24 saat sınırsız can aktif!');
         } else {
-          showToast('Ödeme tamamlanmadı');
+          const add = pack === 15 || pack === 'pack15' ? 15 : 5;
+          state.lives = Math.min(MAX_LIVES * 3, state.lives + add);
+          showToast(`+${add} can eklendi!`);
         }
-      });
+        saveState();
+        updateHud();
+        if (phase === 'shop') {
+          phase = 'playing';
+          setOverlay(null);
+          if (!current) resetRun(false);
+        }
+      } else {
+        showToast('Ödeme tamamlanmadı');
+      }
+    });
     } else {
       showToast('Fatura hazır (Telegram köprüsü yok)');
     }
