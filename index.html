@@ -428,18 +428,18 @@
 
   // GERÇEK ÖDEME SDK BURAYA
 async function buyPack(pack) {
-  const packMap = {
+    const packMap = {
     5: { packId: 'pack5', add: 5 },
     15: { packId: 'pack15', add: 15 },
     pack5: { packId: 'pack5', add: 5 },
-    pack15: { packId: 'pack15', add: 15 }
+    pack15: { packId: 'pack15', add: 15 },
+    unlimited: { packId: 'unlimited', days: 1 }
   };
-
-  const chosen = packMap[pack] || { packId: 'pack5', add: Number(pack) || 5 };
+ const chosen = packMap[pack] || { packId: 'pack5', add: 5 };
   const tg = window.Telegram && window.Telegram.WebApp;
 
   if (tg && typeof tg.openInvoice === 'function') {
-    try {
+    try { 
       showToast('Yıldız faturası açılıyor...');
       const res = await fetch('/api/create-invoice', {
         method: 'POST',
