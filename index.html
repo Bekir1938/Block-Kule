@@ -428,60 +428,49 @@
 
   // GERÇEK ÖDEME SDK BURAYA
 async function buyPack(pack) {
-    const packMap = {
-    5: { packId: 'pack5', add: 5 },
-    15: { packId: 'pack15', add: 15 },
-    pack5: { packId: 'pack5', add: 5 },
-    pack15: { packId: 'pack15', add: 15 },
-    unlimited: { packId: 'unlimited', days: 1 }
-  };
- const chosen = packMap[pack] || { packId: 'pack5', add: 5 };
   const tg = window.Telegram && window.Telegram.WebApp;
+  const packMap = {
+    5: 'pack5',
+    15: 'pack15',
+    pack5: 'pack5',
+    pack15: 'pack15',
+    unlimited: 'unlimited'
+  };
+  const packId = packMap[pack];
 
-  if (tg && typeof tg.openInvoice === 'function') {
-    try { 
-      showToast('Yıldız faturası açılıyor...');
-      const res = await fetch('/api/create-invoice', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ packId: chosen.packId })
-      });
-      const data = await res.json();
-      if (!res.ok || !data.invoiceLink) {
-        showToast('Ödeme linki alınamadı');
-        return;
-      }
-
-      tg.openInvoice(data.invoiceLink, (status) => {
-        if (status === 'paid') {
-          state.lives = Math.min(MAX_LIVES * 3, state.lives + chosen.add);
-          showToast(`+${chosen.add} can eklendi!`);
-          saveState();
-          updateHud();
-          if (phase === 'shop') {
-            phase = 'playing';
-            setOverlay(null);
-            if (!current) resetRun(false);
-          }
-        } else {
-          showToast('Ödeme tamamlanmadı');
-        }
-      });
-      return;
-    } catch (err) {
-      showToast('Bağlantı hatası');
-      return;
-    }
+  if (!packId) {
+    showToast('Geçersiz paket');
+    return;
   }
 
-  state.lives = Math.min(MAX_LIVES * 3, state.lives + chosen.add);
-  showToast(`+${chosen.add} can eklendi!`);
-  saveState();
-  updateHud();
-  if (phase === 'shop') {
-    phase = 'playing';
-    setOverlay(null);
-    if (!current) resetRun(false);
+  if (!tg || typeof tg.openInvoice !== 'function') {
+    showToast('Telegram içinde açın');
+    return;
+  }
+
+  try {
+    showToast('Yıldız faturası açılıyor...');
+    const res = await fetch('/api/create-invoice', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ packId })
+    });
+    const data = await res.json();
+
+    if (!res.ok || !data.invoiceLink) {
+      showToast(data.error || 'Ödeme linki alınamadı');
+      return;
+    }
+
+    tg.openInvoice(data.invoiceLink, (status) => {
+      if (status === 'paid') {
+        showToast('Ödeme alındı!');
+      } else {
+        showToast('Ödeme tamamlanmadı');
+      }
+    });
+  } catch (err) {
+    showToast('Bağlantı hatası');
   }
 }
 
