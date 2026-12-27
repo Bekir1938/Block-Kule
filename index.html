@@ -226,20 +226,28 @@
     updateHud();
   }
 
-  function updateHud() {
-    const livesHud = document.getElementById('livesHud');
+function updateHud() {
+  const livesHud = document.getElementById('livesHud');
+  if (livesHud) {
     if (isUnlimited()) {
-      livesHud.textContent = '♾️ SINIRSIZ';
+      livesHud.innerHTML = `<span style="padding:4px 10px;border-radius:999px;background:#ff3b5c;color:#fff;font-weight:700;font-size:12px;">∞ SINIRSIZ</span>`;
     } else {
-      livesHud.textContent = '❤️'.repeat(Math.max(0, state.lives)) + '🖤'.repeat(Math.max(0, MAX_LIVES - state.lives));
+      const count = Math.max(0, Math.min(MAX_LIVES, state.lives || 0));
+      livesHud.innerHTML = count > 0
+        ? Array.from({ length: count }, () => `<span style="color:#ff2d55;font-size:18px;line-height:1;">♥</span>`).join('')
+        : '';
     }
-    document.getElementById('scoreHud').textContent = 'Skor: ' + score;
-    document.getElementById('bestHud').textContent = 'Rekor: ' + state.best;
-    document.getElementById('shopLivesText').textContent = isUnlimited()
+  }
+  document.getElementById('scoreHud').textContent = state.score;
+  document.getElementById('bestHud').textContent = state.best;
+  const shopLivesText = document.getElementById('shopLivesText');
+  if (shopLivesText) {
+    shopLivesText.textContent = isUnlimited()
       ? 'Durum: 24 Saat Sınırsız Can Aktif'
       : `Mevcut Can: ${state.lives} / ${MAX_LIVES}`;
-
-    const refillInfo = document.getElementById('refillInfo');
+  }
+  const refillInfo = document.getElementById('refillInfo');
+  if (refillInfo) {
     if (!isUnlimited() && state.lives < MAX_LIVES && state.nextRefillAt) {
       const remSec = Math.max(0, Math.ceil((state.nextRefillAt - Date.now()) / 1000));
       const m = Math.floor(remSec / 60), s = remSec % 60;
@@ -248,7 +256,7 @@
       refillInfo.textContent = '';
     }
   }
-
+}
   function resize() {
     const rect = document.getElementById('stageWrap').getBoundingClientRect();
     dpr = Math.min(window.devicePixelRatio || 1, 2);
