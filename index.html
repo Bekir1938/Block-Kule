@@ -550,10 +550,6 @@ async function buyPack(pack) {
   document.getElementById('closeShopBtn').addEventListener('click', () => {
     phase = 'menu'; setOverlay('startOverlay'); updateHud();
   });
-  document.getElementById('zeroLivesBtn').addEventListener('click', () => {
-    state.lives = 0; state.unlimitedUntil = 0; saveState();
-    updateHud(); openShop();
-  });
   document.getElementById('adContinueBtn').addEventListener('click', () => {
     runRewardedAd(() => {
       usedContinueThisRun = true;
