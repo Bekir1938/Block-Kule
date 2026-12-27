@@ -429,6 +429,8 @@
   // GERÇEK ÖDEME SDK BURAYA
 async function buyPack(pack) {
   const tg = window.Telegram && window.Telegram.WebApp;
+  if (tg && typeof tg.ready === 'function') tg.ready();
+
   const packMap = {
     5: 'pack5',
     15: 'pack15',
@@ -440,11 +442,6 @@ async function buyPack(pack) {
 
   if (!packId) {
     showToast('Geçersiz paket');
-    return;
-  }
-
-  if (!tg || typeof tg.openInvoice !== 'function') {
-    showToast('Telegram içinde açın');
     return;
   }
 
@@ -462,13 +459,17 @@ async function buyPack(pack) {
       return;
     }
 
-    tg.openInvoice(data.invoiceLink, (status) => {
-      if (status === 'paid') {
-        showToast('Ödeme alındı!');
-      } else {
-        showToast('Ödeme tamamlanmadı');
-      }
-    });
+    if (tg && typeof tg.openInvoice === 'function') {
+      tg.openInvoice(data.invoiceLink, (status) => {
+        if (status === 'paid') {
+          showToast('Ödeme alındı!');
+        } else {
+          showToast('Ödeme tamamlanmadı');
+        }
+      });
+    } else {
+      showToast('Fatura hazır (Telegram köprüsü yok)');
+    }
   } catch (err) {
     showToast('Bağlantı hatası');
   }
