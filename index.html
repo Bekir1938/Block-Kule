@@ -435,19 +435,6 @@ async function buyPack(pack) {
     pack15: { packId: 'pack15', add: 15 }
   };
 
-  if (pack === 'unlimited') {
-    state.unlimitedUntil = Date.now() + 24 * 60 * 60 * 1000;
-    showToast('24 saat sınırsız can aktif!');
-    saveState();
-    updateHud();
-    if (phase === 'shop') {
-      phase = 'playing';
-      setOverlay(null);
-      if (!current) resetRun(false);
-    }
-    return;
-  }
-
   const chosen = packMap[pack] || { packId: 'pack5', add: Number(pack) || 5 };
   const tg = window.Telegram && window.Telegram.WebApp;
 
