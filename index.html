@@ -6,7 +6,7 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <title>BLOK KULE v2</title>
  <script src="https://telegram.org/js/telegram-web-app.js"></script>
-  <style>
+ <script src="https://sad.adsgram.ai/js/sad.min.js"></script> <style>
     :root {
       --bg: #090b12;
       --panel: #121624;
@@ -574,7 +574,25 @@ async function buyPack(pack) {
   resize();
   syncRefill();
   requestAnimationFrame(loop);
-})();
+})(); 
+</script> <script>
+  const ADSGRAM_BLOCK_ID = "68343";
+  const AdController = window.Adsgram ? window.Adsgram.init({ blockId: ADSGRAM_BLOCK_ID }) : null;
+
+  async function runRewardedAd(onReward) {
+    if (!AdController) {
+      if (typeof showToast === "function") showToast("Reklam yüklenemedi, tekrar dene.");
+      return;
+    }
+    try {
+      const result = await AdController.show();
+      if (result && result.done && typeof onReward === "function") {
+        onReward();
+      }
+    } catch (err) {
+      console.error("Adsgram hatası:", err);
+    }
+  }
 </script>
 </body>
 </html>
